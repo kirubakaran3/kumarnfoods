@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Kumaran Foods - Confirm Order</title>
+  <link rel="stylesheet" href="kumaran foods.css">
+  <style>
+    body { font-family: Arial; background:#f4f4f4; }
+    .box {
+      max-width: 550px;
+      margin: 40px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+    }
+    input, textarea, button {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+    }
+    button {
+      background: #27ae60;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+    }
+    h2 { margin-bottom: 5px; }
+    
+    /*congrats alarts */
+    .congrats-box {
+      display: none;
+      position: fixed;
+      top: 30%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #fff;
+      border: 2px solid #ff69b4;
+      padding: 20px;
+      text-align: center;
+      font-family: Arial, sans-serif;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    .congrats-box h2 {
+      color: #ff1493;
+    }
+    .flower {
+      font-size: 50px;
+    }
+  </style>
+</head>
+<body>
+    <script src="kumaran foodsjs.js"></script>
+  <header>
+    <div class="logo">Kumaran Foods</div>
+    <div class="menu-toggle" onclick="toggleMenu()">☰</div>
+    <div id="overlay" onclick="closeMenu()"></div>
+    <nav id="navbar">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="cart.html">Cart (<span id="cart-count">0</span>)</a></li>
+      </ul>
+    </nav>
+  </header>
+
+<div class="box">
+  <h1>Confirm Your Order</h1>
+
+  <!-- CART PREVIEW -->
+  <div id="cartPreview"></div>
+
+  <!-- ORDER FORM -->
+  <form id="orderForm"
+        action="https://formsubmit.co/newskr1010@gmail.com"
+        method="POST">
+
+    <input type="text" id="custName" name="customer_name" placeholder="Your Name" required>
+    <input type="tel" id="custPhone" name="phone" placeholder="Phone Number" maxlength="10" required >
+    <input type="email" id="custEmail" name="email" placeholder="Email" required>
+    <textarea id="custAddress" name="address" placeholder="Delivery Address" required></textarea>
+
+    <input type="hidden" name="order_items" id="orderItems">
+    <input type="hidden" name="_subject" value="New Food Order - Kumaran Foods">
+    <input type="hidden" name="_template" value="table">
+
+    <button type="submit">Place Order</button>
+  </form>
+  <div id="congrats" class="congrats-box">
+  <h2>Congratulations!</h2>
+  <p>You did it!</p>
+</div>
+</div>
+
+<script>
+
+</script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  const cart = JSON.parse(localStorage.getItem("cart")) || [];
+  let total = 0;
+  let previewHTML = "";
+
+  if (cart.length === 0) {
+    previewHTML = "<p>Your cart is empty.</p>";
+    document.getElementById("cartPreview").innerHTML = previewHTML;
+    document.getElementById("orderForm").style.display = "none";
+    return;
+  }
+
+  cart.forEach((c) => {
+    const sub = c.price * c.qty;
+    total += sub;
+
+    previewHTML += `
+      <div>
+        <h2>${c.item}</h2>
+        <p>
+          Quantity: ${c.qty}<br>
+          Price: ₹${c.price}<br>
+          Subtotal: ₹${sub}
+          ${c.desc ? "<br>Notes: " + c.desc : ""}
+        </p>
+      </div>
+    `;
+  });
+
+  previewHTML += `<h3>Total Amount: ₹${total.toFixed(2)}</h3>`;
+  document.getElementById("cartPreview").innerHTML = previewHTML;
+});
+
+document.getElementById("orderForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+
+  const name = custName.value;
+  const phone = custPhone.value;
+  const email = custEmail.value;
+  const address = custAddress.value;
+
+  const cart = JSON.parse(localStorage.getItem("cart")) || [];
+  let total = 0;
+
+  let emailText = "";
+  let whatsappText = "🛒 *New Food Order*\n\n";
+
+  emailText += `Customer Details\n`;
+  emailText += `Name: ${name}\nPhone: ${phone}\nEmail: ${email}\nAddress: ${address}\n\n`;
+
+  whatsappText += `👤 *Customer Details*\n`;
+  whatsappText += `Name: ${name}\nPhone: ${phone}\nEmail: ${email}\nAddress: ${address}\n\n`;
+
+  cart.forEach((c, i) => {
+    const sub = c.price * c.qty;
+    total += sub;
+
+    const line =
+`${i + 1}. ${c.item}
+Qty: ${c.qty}
+Price: ₹${c.price}
+Subtotal: ₹${sub}
+${c.desc ? "Notes: " + c.desc : ""}
+
+`;
+
+    emailText += line;
+    whatsappText += line;
+  });
+
+  emailText += `Total Amount: ₹${total.toFixed(2)}`;
+  whatsappText += `💰 *Total Amount: ₹${total.toFixed(2)}*`;
+
+  // EMAIL
+  document.getElementById("orderItems").value = emailText;
+
+  // WHATSAPP
+  const restaurantPhone = "9894956492";
+  const waURL = `https://wa.me/${restaurantPhone}?text=${encodeURIComponent(whatsappText)}`;
+  window.open(waURL, "_blank");
+
+  // CLEAR CART AFTER ORDER
+  localStorage.removeItem("cart");
+  localStorage.removeItem("total");
+
+
+  showCongrats(); // ✅ now works
+
+  setTimeout(() => {
+    window.location.href = "cart.html";
+  }, 3000); // redirect AFTER toast
+});
+
+
+</script>
+
+</body>
+</html>
